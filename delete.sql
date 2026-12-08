@@ -1,3 +1,18 @@
+DROP FUNCTION IF EXISTS get_user_quota_summary(BIGINT) CASCADE;
+DROP FUNCTION IF EXISTS acquire_file_lock(BIGINT, BIGINT, INTERVAL) CASCADE;
+DROP FUNCTION IF EXISTS acquire_next_processing_job() CASCADE;
+DROP FUNCTION IF EXISTS get_file_path(BIGINT) CASCADE;
+DROP FUNCTION IF EXISTS search_project_files(BIGINT, TEXT, TEXT[], INT) CASCADE;
+DROP FUNCTION IF EXISTS expire_stale_records() CASCADE;
+DROP FUNCTION IF EXISTS trg_app_user_init_settings() CASCADE;
+DROP FUNCTION IF EXISTS trg_file_node_check_hierarchy() CASCADE;
+DROP FUNCTION IF EXISTS trg_snapshot_before_insert() CASCADE;
+DROP FUNCTION IF EXISTS trg_snapshot_after_insert() CASCADE;
+DROP FUNCTION IF EXISTS trg_ticket_check_quota() CASCADE;
+DROP FUNCTION IF EXISTS trg_file_comment_sync_file_id() CASCADE;
+DROP FUNCTION IF EXISTS trg_abuse_report_timestamps() CASCADE;
+DROP FUNCTION IF EXISTS trg_file_node_trash_audit() CASCADE;
+
 DROP TABLE IF EXISTS quota                CASCADE;
 DROP TABLE IF EXISTS settings             CASCADE;
 DROP TABLE IF EXISTS activity_log         CASCADE;
@@ -18,6 +33,8 @@ DROP TYPE IF EXISTS file_comment_status   CASCADE;
 DROP TYPE IF EXISTS abuse_report_status   CASCADE;
 DROP TYPE IF EXISTS reason_type           CASCADE;
 DROP TYPE IF EXISTS resolution_type       CASCADE;
+DROP TYPE IF EXISTS report_decision       CASCADE;
+DROP TYPE IF EXISTS moderation_action     CASCADE;
 DROP TYPE IF EXISTS upload_status         CASCADE;
 DROP TYPE IF EXISTS lock_status           CASCADE;
 DROP TYPE IF EXISTS job_status            CASCADE;

@@ -8,7 +8,8 @@ CREATE TYPE reason_type AS ENUM ('spam', 'harassment', 'inappropriate', 'illegal
 CREATE TYPE abuse_report_status AS ENUM ('pending', 'reviewing', 'closed');
 CREATE TYPE upload_status AS ENUM ('pending', 'uploaded', 'completed', 'failed', 'expired');
 CREATE TYPE job_status AS ENUM ('pending', 'acquired', 'done', 'failed');
-CREATE TYPE resolution_type AS ENUM ('no_action', 'content_removed', 'content_restored', 'author_warned', 'author_banned', 'reporter_warned'); -- TODO: надо исправить
+CREATE TYPE report_decision AS ENUM ('dismissed', 'action_taken', 'overturned');
+CREATE TYPE moderation_action AS ENUM ('content_removed', 'content_restored', 'author_warned', 'author_banned', 'reporter_warned');
 
 CREATE TABLE settings (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -113,11 +114,15 @@ CREATE TABLE abuse_report (
     moderator_id BIGINT REFERENCES app_user (id) ON DELETE SET NULL DEFAULT NULL,
     appeal_text TEXT,
     appealed_at TIMESTAMPTZ,
-    resolution_type resolution_type,
+    decision report_decision,
+    resolution_actions moderation_action[] NOT NULL DEFAULT '{}',
     resolution TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     resolved_at TIMESTAMPTZ,
-    CHECK ((status = 'closed') = (resolution_type IS NOT NULL))
+    CHECK ((status = 'closed') = (decision IS NOT NULL)),
+    CHECK (decision <> 'dismissed' OR cardinality(resolution_actions) = 0),
+    CHECK (decision <> 'action_taken' OR cardinality(resolution_actions) > 0),
+    CHECK (NOT (resolution_actions @> ARRAY['author_warned', 'author_banned']::moderation_action[]))
 );
 
 CREATE TABLE ticket (
@@ -132,12 +137,14 @@ CREATE TABLE ticket (
     size BIGINT NOT NULL,
     hash CHAR(64) NOT NULL,
     file_name TEXT NOT NULL,
+    completed_at TIMESTAMPTZ,
     CHECK (size > 0),
     CHECK ((status = 'completed') = (completed_at IS NOT NULL))
 );
 
 CREATE TABLE file_content (
-    id BIGINT  GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    snapshot_id BIGINT NOT NULL REFERENCES snapshot (id) ON DELETE CASCADE,
     extracted_text  TEXT,
     tags            TEXT[],
     search_vector   TSVECTOR GENERATED ALWAYS AS (
